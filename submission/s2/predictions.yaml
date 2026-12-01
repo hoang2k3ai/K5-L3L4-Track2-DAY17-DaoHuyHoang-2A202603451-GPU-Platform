@@ -1,0 +1,4 @@
+n_workers: 8
+w1_route_cost:   {threads: 1.0, processes: 1.76, async: 1.0, why: "W1 là vòng lặp Python thuần giữ GIL nên threads và async gần như không tăng; chỉ processes tách được việc, nhưng phải trả chi phí spawn/IPC, nên mình dùng S(8)=1.76 lấy từ đường scale đã đo."}
+w2_checksum:     {threads: 5.8, processes: 3.2, async: 1.0, why: "hashlib.sha256 chạy trong C và nhả GIL nên threads tăng rõ; processes cũng tăng nhưng bị overhead pickle/copy 160 MB, còn async vẫn tính CPU trong coroutine nên giữ ~1×."}
+w3_remote_call:  {threads: 6.8, processes: 7.7, async: 7.0, why: "W3 chủ yếu chờ mạng 60 ms nên threads, processes và async đều chồng được thời gian chờ; server asyncio xử lý đồng thời nhưng semaphore chỉ cho tối đa 8 request in-flight nên dự đoán dưới 8×."}
