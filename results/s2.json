@@ -1,0 +1,85 @@
+{
+  "time": 1796136096.5305555,
+  "scale_w1_processes": {
+    "w": "w1",
+    "mode": "processes",
+    "seconds": {
+      "1": 2.0652743000537157,
+      "2": 1.3708700999850407,
+      "4": 1.115034000016749,
+      "8": 1.1747101999353617
+    },
+    "time": 1796136067.6398907,
+    "fingerprint": {
+      "python": "3.12.10",
+      "os": "Windows 11",
+      "machine": "AMD64",
+      "cpu_count": 12,
+      "node_hash": "c34f571015cb",
+      "time": 1796136067.9927676,
+      "nvidia_smi": {
+        "name": "NVIDIA GeForce RTX 2050",
+        "driver": "610.78",
+        "memory": "4096 MiB",
+        "uuid_hash": "850e09633a8a"
+      },
+      "torch": "2.5.1+cu121",
+      "torch_cuda": "12.1",
+      "torch_hip": null,
+      "cuda_available": true,
+      "gpu": "NVIDIA GeForce RTX 2050",
+      "capability": [
+        8,
+        6
+      ],
+      "cudnn": 90100,
+      "mps_available": false
+    }
+  },
+  "shard": {
+    "n": 4,
+    "total": 6000,
+    "processed_once": 6000,
+    "duplicates": 0,
+    "missing": 0,
+    "per_worker": {
+      "0": 1546,
+      "1": 1529,
+      "2": 1418,
+      "3": 1507
+    },
+    "per_worker_s": {
+      "0": 1.118854200001806,
+      "1": 1.2911149999126792,
+      "2": 1.086689200019464,
+      "3": 1.0524098000023514
+    },
+    "wall_s": 3.7541588000021875,
+    "imbalance": 1.0306666666666666,
+    "time": 1796136040.9837785
+  },
+  "autoscale_cpu_sim": {
+    "seed": 1264,
+    "cold_s": 0.27377339999657124,
+    "p95_wait_s": 119,
+    "slo_violation_rate": 0.9175582127123977,
+    "worker_seconds": 202.0,
+    "late_task_seconds": 88276.0,
+    "cost": 17857.2,
+    "scale_changes": 0,
+    "served": 1589,
+    "time": 1796136090.13029
+  },
+  "autoscale_queue_sim": {
+    "seed": 1264,
+    "cold_s": 0.27377339999657124,
+    "p95_wait_s": 1,
+    "slo_violation_rate": 0.0,
+    "worker_seconds": 425.0,
+    "late_task_seconds": 0.0,
+    "cost": 425.0,
+    "scale_changes": 5,
+    "served": 1589,
+    "time": 1796136090.13029
+  }
+}
