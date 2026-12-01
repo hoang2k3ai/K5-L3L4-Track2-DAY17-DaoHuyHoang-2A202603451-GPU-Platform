@@ -1,0 +1,59 @@
+# LogiX-VN · tầng tiếp nhận/resize ảnh từ camera (CPU/IO-bound).
+# Chỉ chuyển tiếp request tới parcel-classifier; không request GPU.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: parcel-ingress
+  namespace: logix-vn
+  labels:
+    app: parcel-ingress
+    tier: ingress
+spec:
+  replicas: 8
+  selector:
+    matchLabels:
+      app: parcel-ingress
+  template:
+    metadata:
+      labels:
+        app: parcel-ingress
+        tier: ingress
+    spec:
+      containers:
+        - name: ingress
+          image: logixvn/parcel-ingress:1.0
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: CLASSIFIER_URL
+              value: http://parcel-classifier.logix-vn.svc.cluster.local
+            - name: MAX_IN_FLIGHT
+              value: "8"
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: "1"
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: parcel-ingress
+  namespace: logix-vn
+spec:
+  type: ClusterIP
+  selector:
+    app: parcel-ingress
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

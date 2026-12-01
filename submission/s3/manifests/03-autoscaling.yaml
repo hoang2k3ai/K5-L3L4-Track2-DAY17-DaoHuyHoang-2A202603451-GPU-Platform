@@ -1,0 +1,51 @@
+# LogiX-VN · autoscale theo queue depth, không theo CPU.
+# Lý do: ở S2 policy CPU cho p95 = 119 s / cost 17857, queue policy cho p95 = 1.0 s / cost 425.
+# Worker IO-bound nên CPU chỉ ~15% dù hàng đợi phình to -> HPA cpu không phản ứng kịp.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: parcel-classifier-hpa
+  namespace: logix-vn
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: parcel-classifier
+  minReplicas: 2
+  maxReplicas: 8
+  metrics:
+    - type: External
+      external:
+        metric:
+          name: parcel_queue_depth
+          selector:
+            matchLabels:
+              app: parcel-classifier
+        target:
+          type: AverageValue
+          averageValue: "40"
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - type: Pods
+          value: 2
+          periodSeconds: 15
+    scaleDown:
+      # Hysteresis ~15 s như policy_queue đã kiểm chứng ở S2.
+      stabilizationWindowSeconds: 300
+      policies:
+        - type: Pods
+          value: 1
+          periodSeconds: 60
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: parcel-classifier-pdb
+  namespace: logix-vn
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: parcel-classifier
