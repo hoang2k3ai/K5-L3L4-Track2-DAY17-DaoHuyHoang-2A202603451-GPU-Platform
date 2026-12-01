@@ -1,0 +1,58 @@
+# Phần machine-readable của thiết kế. Các con số ở đây đã được bạn chốt
+# từ kết quả đo S1/S2 và đối chiếu với 3 file manifest trong manifests/.
+app:
+  name: "LogiX-VN: phân loại kiện bằng camera tại 300 cửa hàng"
+  one_line: "Nhân viên và hệ thống phân loại tự động gửi ảnh crop 64x64 của kiện để đoán lớp hàng, trả nhãn trong SLO 250 ms."
+load:
+  peak_rps: 5000
+  peak_to_avg: 4
+  slo_p95_ms: 250
+  assumption_why: "300 cua hang, moi cua co mot camera chup ~17 anh/s o gio cao diem => 5000 req/s; peak/avg=4 nen trung binh 1250 req/s. Con so nay la gia dinh can duoc kiem chung bang nhat ky camera thuc te."
+tiers:
+  - name: "ingress"
+    kind: "Deployment"
+    bound: "cpu"
+    load_share: 1.0
+    per_replica_rps: 1000
+    target_util: 0.7
+    replicas_peak: 8
+    replicas_min: 4
+    latency_s: 0.02
+    in_flight: 100
+    cold_start_s: 0.5
+    scale_signal: "concurrency"
+    gpu: {type: none, per_replica: 0, sharing: none}
+  - name: "classifier"
+    kind: "Deployment"
+    bound: "gpu"
+    load_share: 1.0
+    per_replica_rps: 1000
+    target_util: 0.7
+    replicas_peak: 8
+    replicas_min: 2
+    latency_s: 0.015
+    in_flight: 75
+    cold_start_s: 0.274
+    scale_signal: "queue_depth"
+    gpu: {type: nvidia, per_replica: 1, sharing: dedicated}
+evidence:
+  from_s1: {X_gpu_img_s: 4591.629642700303, T_cold_s: 0.27377339999657124}
+  from_s2: {queue_policy_p95_wait_s: 1, cpu_policy_p95_wait_s: 119}
+cost:
+  gpu_hour_usd: 0.5
+  gpu_hours_per_day_min: 24
+  gpu_hours_per_day_peak: 192
+  usd_per_1k_requests: 0.000889
+failure_modes:
+  - what: "Model load that fail hoac CUDA OOM ngay luc pod khoi dong"
+    detect: "readinessProbe /ready khong bao giờ vo 200 sau 30s, log co 'CUDA out of memory'"
+    respond: "Giu rollout cu (maxUnavailable=0), giam INFER_BATCH 256→128 roi restart pod; bao on-call neu van fail"
+  - what: "Hang doi anh tang vot vua burst camera"
+    detect: "metric parcel_queue_depth > 40 trong 15s lien tiep"
+    respond: "HPA them toi da 2 pod/15s den max 8; neu qua 5 phut van nghen, ghi vao dead-letter queue va bao he thong camera giam tan suat"
+  - what: "Mat node GPU hoac pod classifier bi kill"
+    detect: "node NotReady, PDB parcel-classifier-pdb < minAvailable=1 va ty le 5xx tang"
+    respond: "Scheduler dat pod len node GPU khac; ingress bat circuit breaker va xep hang tam de khong mat anh"
+  - what: "Anh hong/qua nhieu nhiu tu camera lam model tra nhan sai"
+    detect: "ty le confidence thap (<0.5) tang > 10% trong 1 phut, hoac p95 ingress vuot 250 ms"
+    respond: "Chuyen anh sang hang doi xử lý offline va fallback nhan 'can nguoi kiem tra'; giay bao co so ky thuat camera"
