@@ -40,7 +40,7 @@ evidence:
   from_s2: {queue_policy_p95_wait_s: 1, cpu_policy_p95_wait_s: 119}
 cost:
   gpu_hour_usd: 0.5
-  gpu_hours_per_day_min: 24
+  gpu_hours_per_day_min: 48
   gpu_hours_per_day_peak: 192
   usd_per_1k_requests: 0.000889
 failure_modes:
