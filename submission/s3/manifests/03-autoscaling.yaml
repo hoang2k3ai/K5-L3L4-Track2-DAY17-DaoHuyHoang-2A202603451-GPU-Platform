@@ -32,7 +32,8 @@ spec:
           value: 2
           periodSeconds: 15
     scaleDown:
-      # Hysteresis ~15 s như policy_queue đã kiểm chứng ở S2.
+      # Scale-down 300 s: thận trọng hơn hysteresis 15 s của policy_queue ở S2,
+      # tránh trả cold start nhiều lần khi burst vừa kết thúc.
       stabilizationWindowSeconds: 300
       policies:
         - type: Pods
