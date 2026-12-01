@@ -1,0 +1,1 @@
+baseline — nút thắt: compute-bound, move+compute 37.3 ms so với data wait 13.4 ms; bằng chứng profile_baseline_summary.json.
